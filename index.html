@@ -1,0 +1,281 @@
+<html>
+<head>
+	<title>Fall Semester Grade Calculator</title>
+
+	<style>
+	.gradeInput{
+		width:55px;
+		border:none;
+		text-align:center;
+		font-family:Lexend;
+		font-weight:bold;
+		font-size:11pt;
+		color:black;
+		background:transparent;
+		outline:none;
+	}
+
+	.calculated{
+		color:red;
+	}
+
+	button{
+		font-family:Lexend;
+		font-size:10pt;
+		padding:3px 10px;
+		cursor:pointer;
+	}
+	</style>
+</head>
+
+<body>
+
+<!-- OUTER TABLE = NO BORDER -->
+<table align="center" cellpadding="1" cellspacing="0" style="width:450px; border:none;">
+
+	<tbody>
+		<tr>
+
+			<!-- LEFT SIDE -->
+			<td style="vertical-align:top; border:none;">
+
+			<!-- LEFT INNER TABLE -->
+			<table
+				border="1"
+				cellpadding="0"
+				cellspacing="0"
+				style="
+					border-collapse:collapse;
+					border:0.5px solid black;
+					table-layout:fixed;
+					font-size:10pt;
+					font-family:Arial;
+				"
+			>
+
+				<colgroup>
+					<col width="150" />
+					<col width="65" />
+				</colgroup>
+
+				<tbody>
+
+					<tr style="height:21px;">
+						<td colspan="2" style="border:0.5px solid black; background:#efefef; font-family:Lexend; font-size:11pt; font-weight:bold; text-align:center;">
+							Fall Semester Calculator
+						</td>
+					</tr>
+
+					<tr style="height:21px;">
+						<td style="border:0.5px solid gray; font-family:Lexend; text-align:right;">
+							Marking Period 1:
+						</td>
+
+						<td style="border:0.5px solid gray; text-align:center;">
+							<input type="number" id="M1" class="gradeInput">
+						</td>
+					</tr>
+
+					<tr style="height:21px;">
+						<td style="border:0.5px solid gray; font-family:Lexend; text-align:right;">
+							Marking Period 2:
+						</td>
+
+						<td style="border:0.5px solid gray; text-align:center;">
+							<input type="number" id="M2" class="gradeInput">
+						</td>
+					</tr>
+
+					<tr style="height:21px;">
+						<td style="border:0.5px solid gray; font-family:Lexend; text-align:right;">
+							Fall Midterm/Final:
+						</td>
+
+						<td style="border:0.5px solid gray; text-align:center;">
+							<input type="number" id="FM" class="gradeInput">
+						</td>
+					</tr>
+
+					<tr style="height:21px;">
+						<td style="border:0.5px solid black; font-family:Lexend; text-align:right;">
+							Fall Semester Average:
+						</td>
+
+						<td style="border:0.5px solid black; text-align:center;">
+							<input type="number" id="FS" class="gradeInput">
+						</td>
+					</tr>
+
+					<tr>
+						<td colspan="2" style="border:0.5px solid black; text-align:center; padding:6px;">
+
+							<button onclick="calculateGrade()">
+								Calculate
+							</button>
+
+							<button onclick="clearAll()">
+								Clear
+							</button>
+
+						</td>
+					</tr>
+
+				</tbody>
+			</table>
+
+			</td>
+
+			<!-- RIGHT SIDE -->
+			<td style="vertical-align:top; text-align:center; border:none;">
+
+			<!-- RIGHT INNER TABLE -->
+			<table
+				border="1"
+				cellpadding="0"
+				cellspacing="0"
+				style="
+					border-collapse:collapse;
+					border:0.5px solid black;
+					table-layout:fixed;
+					font-size:10pt;
+					font-family:Arial;
+				"
+			>
+
+				<colgroup>
+					<col width="189" />
+				</colgroup>
+
+				<tbody>
+
+					<tr style="height:21px;" align="center">
+						<td style="border:0.5px solid black; background:#efefef; font-family:Lexend; font-size:11pt; font-weight:bold;">
+							Directions
+						</td>
+					</tr>
+
+					<tr>
+						<td style="border:0.5px solid black; font-family:Lexend; font-size:9pt; padding:6px; overflow-wrap:break-word;">
+
+							<p>
+								Fill in <strong><u>3</u></strong> values on the left.
+							</p>
+
+							<p>
+								Press <strong>[Calculate]</strong> to find the missing grade.
+							</p>
+
+							<p>
+								Press <strong>[Clear]</strong> to erase all entries.
+							</p>
+
+						</td>
+					</tr>
+
+				</tbody>
+			</table>
+
+			<p id="message" style="font-family:Lexend; color:red;"></p>
+
+			</td>
+
+		</tr>
+	</tbody>
+</table>
+
+<script>
+const fields = ["M1","M2","FM","FS"];
+
+/* ENTER KEY → NEXT FIELD */
+fields.forEach((id, index) => {
+
+	document.getElementById(id).addEventListener("keydown", function(e){
+
+		if(e.key === "Enter"){
+
+			e.preventDefault();
+
+			if(fields[index + 1]){
+				document.getElementById(fields[index + 1]).focus();
+			}
+		}
+	});
+});
+
+/* CLEAR ALL */
+function clearAll(){
+
+	fields.forEach(id => {
+
+		const el = document.getElementById(id);
+
+		el.value = "";
+		el.classList.remove("calculated");
+	});
+
+	document.getElementById("message").innerText = "";
+}
+
+/* CALCULATE */
+function calculateGrade(){
+
+	fields.forEach(id => {
+		document.getElementById(id).classList.remove("calculated");
+	});
+
+	const M1 = parseFloat(document.getElementById("M1").value);
+	const M2 = parseFloat(document.getElementById("M2").value);
+	const FM = parseFloat(document.getElementById("FM").value);
+	const FS = parseFloat(document.getElementById("FS").value);
+
+	const values = {M1,M2,FM,FS};
+
+	let empty = [];
+
+	for(let k in values){
+		if(isNaN(values[k])) empty.push(k);
+	}
+
+	if(empty.length !== 1){
+
+		document.getElementById("message").innerText =
+			"Fill exactly 3 values.";
+
+		return;
+	}
+
+	document.getElementById("message").innerText = "";
+
+	let missing = empty[0];
+	let result;
+
+	if(missing === "FM"){
+
+		result =
+			(FS - (M1*0.45) - (M2*0.45)) / 0.1;
+
+	}else if(missing === "FS"){
+
+		result =
+			(M1*0.45) + (M2*0.45) + (FM*0.1);
+
+	}else if(missing === "M1"){
+
+		result =
+			(FS - (M2*0.45) - (FM*0.1)) / 0.45;
+
+	}else if(missing === "M2"){
+
+		result =
+			(FS - (M1*0.45) - (FM*0.1)) / 0.45;
+	}
+
+	const el = document.getElementById(missing);
+
+	el.value = result.toFixed(2);
+	el.classList.add("calculated");
+}
+</script>
+
+</body>
+</html>
